@@ -24,9 +24,9 @@ COLUNAS_DO_BANCO = [
 ]
 
 def load_csv():
-    print("Conectando-se ao banco...")
+    print('Conectando-se ao banco...')
     conn = sqlite3.connect(DB_FILE_PATH)
-    print("Realizando a leitura dos dados")
+    print('Realizando a leitura dos dados')
     df = pd.read_csv(CSV_FILE_PATH, sep=';', encoding='latin-1', chunksize=1000, usecols=COLUNAS_DO_BANCO)
 
     for i, chunk in enumerate(df):
@@ -36,9 +36,6 @@ def load_csv():
         if not chunk_filtrado.empty:
             chunk_filtrado.to_sql(TABLE_NAME, conn, if_exists='append', index=False)
 
-    print("Carga finalizada!")
+    print('Carga finalizada!')
     conn.commit()
     conn.close()
-
-if __name__ == '__main__':
-    print('Iniciando a carga dos dados')
