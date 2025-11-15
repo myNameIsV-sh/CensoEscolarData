@@ -33,8 +33,8 @@ def load_csv():
         filtro = (chunk['NO_REGIAO'] == 'Nordeste')
         chunk_filtrado = chunk[filtro]
 
-    if not chunk_filtrado.empty:
-        chunk_filtrado.to_sql(TABLE_NAME, conn, if_exists='append', index=False)
+        if not chunk_filtrado.empty:
+            chunk_filtrado.to_sql(TABLE_NAME, conn, if_exists='append', index=False)
 
     print("Carga finalizada!")
     conn.commit()

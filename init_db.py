@@ -14,3 +14,5 @@ def creating_database():
     connection.close()
 
     print("Banco de dados criado com sucesso!")
+
+creating_database()
