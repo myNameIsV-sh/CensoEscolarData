@@ -1,7 +1,7 @@
 import sqlite3
 
-DB_FILE_PATH = 'microdados_censo_escolar.db'
-SCHEMA_FILE_PATH = 'schema.sql'
+DB_FILE_PATH = 'data/microdados_censo_escolar.db'
+SCHEMA_FILE_PATH = 'sql/schema.sql'
 
 def creating_database():
     connection = sqlite3.connect(DB_FILE_PATH)
