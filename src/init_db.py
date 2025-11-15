@@ -3,7 +3,7 @@ import sqlite3
 DB_FILE_PATH = 'data/microdados_censo_escolar.db'
 SCHEMA_FILE_PATH = 'sql/schema.sql'
 
-def creating_database():
+def create_database():
     connection = sqlite3.connect(DB_FILE_PATH)
     print('Conectado ao banco de dados...')
 
@@ -13,4 +13,4 @@ def creating_database():
     connection.commit()
     connection.close()
 
-    print("Banco de dados criado com sucesso!")
+    print('Banco de dados criado com sucesso!')
