@@ -2,6 +2,8 @@ CREATE TABLE IF NOT EXISTS microdados_ed_basica (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     co_uf INTEGER,
     no_uf TEXT,
+    co_regiao INTEGER, -- 25
+    no_regiao TEXT -- Nordeste
     co_municipio INTEGER,
     no_municipio TEXT,
     co_entidade INTEGER,
