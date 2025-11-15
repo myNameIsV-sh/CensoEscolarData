@@ -2,7 +2,7 @@ import pandas as pd
 import sqlite3
 
 CSV_FILE_PATH = '.data/microdados_ed_basica_2024.csv'
-DB_FILE_PATH = 'microdados_censo_escolar.db'
+DB_FILE_PATH = 'data/microdados_censo_escolar.db'
 TABLE_NAME = 'microdados_ed_basica'
 
 COLUNAS_DO_BANCO = [
