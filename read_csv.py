@@ -42,4 +42,3 @@ def load_csv():
 
 if __name__ == '__main__':
     print('Iniciando a carga dos dados')
-    load_csv()
