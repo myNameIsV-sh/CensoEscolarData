@@ -77,6 +77,37 @@ def criar_instituicoes():
 
     return jsonify({"message": f"Instituição foi criada com sucesso!"}), 201
 
+# PUT
+@app.put('/instituicoes/<int:instituicao_id>')
+def atualizar_instituicao(instituicao_id):
+
+    data = request.get_json()
+    connection = sqlite3.connect(DB_FILE_PATH)
+    cursor = connection.cursor()
+
+    update_statement = """
+        UPDATE microdados_ed_basica SET
+            co_uf=?, no_uf=?, co_regiao=?, no_regiao=?, co_municipio=?, no_municipio=?,
+            co_entidade=?, no_entidade=?, qt_mat_bas=?, qt_mat_inf=?, qt_mat_fund=?,
+            qt_mat_med=?, qt_mat_prof=?, qt_mat_eja=?, qt_mat_esp=?
+        WHERE id = ?
+        """
+
+    valores = (
+        data.get('co_uf'), data.get('no_uf'), data.get('co_regiao'),
+        data.get('no_regiao'), data.get('co_municipio'), data.get('no_municipio'),
+        data.get('co_entidade'), data.get('no_entidade'), data.get('qt_mat_bas'),
+        data.get('qt_mat_inf'), data.get('qt_mat_fund'), data.get('qt_mat_med'),
+        data.get('qt_mat_prof'), data.get('qt_mat_eja'), data.get('qt_mat_esp'),
+        instituicao_id
+    )
+
+    cursor.execute(update_statement, valores)
+    connection.commit()
+    connection.close()
+
+    return jsonify({"message": f"Registro atualizado!"}), 200
+
 # `DELETE`
 @app.delete('/instituicoes/<int:instituicao_id>')
 def delete_instituicoes(instituicao_id):
