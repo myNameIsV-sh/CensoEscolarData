@@ -1,4 +1,4 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 import sqlite3
 
 from src.init_db import DB_FILE_PATH
@@ -35,6 +35,47 @@ def listar_por_id(instituicao_id):
     connection.close()
 
     return jsonify({"instituição: ": instituicao}), 200
+
+# POST
+@app.post('/instituicoes')
+def criar_instituicoes():
+
+    data = request.get_json()
+    connection = sqlite3.connect(DB_FILE_PATH)
+    cursor = connection.cursor()
+
+    insert_statement = """
+    INSERT INTO microdados_ed_basica (
+        co_uf, no_uf, co_regiao, no_regiao, co_municipio, no_municipio,
+        co_entidade, no_entidade, qt_mat_bas, qt_mat_inf, qt_mat_fund,
+        qt_mat_med, qt_mat_prof, qt_mat_eja, qt_mat_esp
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """
+
+    valores = (
+        data.get('co_uf'),
+        data.get('no_uf'),
+        data.get('co_regiao'),
+        data.get('no_regiao'),
+        data.get('co_municipio'),
+        data.get('no_municipio'),
+        data.get('co_entidade'),
+        data.get('no_entidade'),
+        data.get('qt_mat_bas'),
+        data.get('qt_mat_inf'),
+        data.get('qt_mat_fund'),
+        data.get('qt_mat_med'),
+        data.get('qt_mat_prof'),
+        data.get('qt_mat_eja'),
+        data.get('qt_mat_esp')
+    )
+
+    cursor.execute(insert_statement, valores)
+
+    connection.commit()
+    connection.close()
+
+    return jsonify({"message": f"Instituição foi criada com sucesso!"}), 201
 
 # `DELETE`
 @app.delete('/instituicoes/<int:instituicao_id>')
