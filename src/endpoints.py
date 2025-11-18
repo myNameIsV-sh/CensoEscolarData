@@ -10,7 +10,7 @@ app = Flask(__name__)
 def listar_todas_as_instituicoes():
     connection = sqlite3.connect(DB_FILE_PATH)
     cursor = connection.cursor()
-    select_all_statement = 'SELECT * FROM instituicoes'
+    select_all_statement = 'SELECT * FROM microdados_ed_basica'
     cursor.execute(select_all_statement)
 
     instituicoes_listadas = cursor.fetchall()
@@ -24,7 +24,7 @@ def listar_todas_as_instituicoes():
 def listar_por_id(instituicao_id):
     connection = sqlite3.connect(DB_FILE_PATH)
     cursor = connection.cursor()
-    select_with_id_statement = 'SELECT * FROM instituicoes WHERE id = ?'
+    select_with_id_statement = 'SELECT * FROM microdados_ed_basica WHERE id = ?'
     cursor.execute(select_with_id_statement, (instituicao_id,))
 
     instituicao = cursor.fetchone()
@@ -113,7 +113,7 @@ def atualizar_instituicao(instituicao_id):
 def delete_instituicoes(instituicao_id):
     connection = sqlite3.connect(DB_FILE_PATH)
     cursor = connection.cursor()
-    delete_statement = 'DELETE FROM instituicoes WHERE id = ?'
+    delete_statement = 'DELETE FROM microdados_ed_basica WHERE id = ?'
 
     cursor.execute(delete_statement, (instituicao_id,))
 
