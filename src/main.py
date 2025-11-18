@@ -1,8 +1,8 @@
-from init_db import creating_database
+from init_db import create_database
 from read_csv import load_csv
 
 def main():
-    creating_database()
+    create_database()
     load_csv()
 
 if __name__ == '__main__':
