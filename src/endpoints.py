@@ -1,7 +1,10 @@
 from flask import Flask, jsonify, request
 import sqlite3
-
+from marshmallow import ValidationError
+from models.InstituicaoEnsino import InstituicaoEnsinoSchema
 from src.init_db import DB_FILE_PATH
+from log import logger
+from db_context import get_connection
 
 app = Flask(__name__)
 
@@ -36,46 +39,82 @@ def listar_por_id(instituicao_id):
 
     return jsonify({"instituição: ": instituicao}), 200
 
-# POST
+
+# POST usando gerenciamento de contexto
 @app.post('/instituicoes')
 def criar_instituicoes():
+    logger.info('POST /instituicoes')
 
-    data = request.get_json()
-    connection = sqlite3.connect(DB_FILE_PATH)
-    cursor = connection.cursor()
+    try:
+        # Dados vindos da requisição
+        instituicao_data = request.get_json()
 
-    insert_statement = """
-    INSERT INTO microdados_ed_basica (
-        co_uf, no_uf, co_regiao, no_regiao, co_municipio, no_municipio,
-        co_entidade, no_entidade, qt_mat_bas, qt_mat_inf, qt_mat_fund,
-        qt_mat_med, qt_mat_prof, qt_mat_eja, qt_mat_esp
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """
+        # Classe validadora
+        instituicaoSchema = InstituicaoEnsinoSchema()
 
-    valores = (
-        data.get('co_uf'),
-        data.get('no_uf'),
-        data.get('co_regiao'),
-        data.get('no_regiao'),
-        data.get('co_municipio'),
-        data.get('no_municipio'),
-        data.get('co_entidade'),
-        data.get('no_entidade'),
-        data.get('qt_mat_bas'),
-        data.get('qt_mat_inf'),
-        data.get('qt_mat_fund'),
-        data.get('qt_mat_med'),
-        data.get('qt_mat_prof'),
-        data.get('qt_mat_eja'),
-        data.get('qt_mat_esp')
-    )
+        # load() - Deserialize a data structure to an object defined by this Schema's fields.
+        dados_validados = instituicaoSchema.load(instituicao_data)
 
-    cursor.execute(insert_statement, valores)
+        # Conexão gerenciada por contextos com with statement
+        with get_connection() as connection:
+            cursor = connection.cursor()
 
-    connection.commit()
-    connection.close()
+            insert_statement = """
+            INSERT INTO microdados_ed_basica (
+                co_uf, no_uf, sg_uf, co_regiao, no_regiao, co_municipio, no_municipio,
+                co_entidade, no_entidade, co_mesorregiao, no_mesorregiao, 
+                co_microrregiao, no_microrregiao, nu_ano_censo, qt_mat_bas, 
+                qt_mat_inf, qt_mat_fund, qt_mat_med, qt_mat_prof, qt_mat_eja, 
+                qt_mat_esp, qt_mat_zr_na, qt_mat_zr_rur, qt_mat_zr_urb, qt_mat_total
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """
 
-    return jsonify({"message": f"Instituição foi criada com sucesso!"}), 201
+            valores = (
+                dados_validados.get('co_uf'),
+                dados_validados.get('no_uf'),
+                dados_validados.get('sg_uf'),
+                dados_validados.get('co_regiao'),
+                dados_validados.get('no_regiao'),
+                dados_validados.get('co_municipio'),
+                dados_validados.get('no_municipio'),
+                dados_validados.get('co_entidade'),
+                dados_validados.get('no_entidade'),
+                dados_validados.get('co_mesorregiao'),
+                dados_validados.get('no_mesorregiao'),
+                dados_validados.get('co_microrregiao'),
+                dados_validados.get('no_microrregiao'),
+                dados_validados.get('nu_ano_censo'),
+                dados_validados.get('qt_mat_bas'),
+                dados_validados.get('qt_mat_inf'),
+                dados_validados.get('qt_mat_fund'),
+                dados_validados.get('qt_mat_med'),
+                dados_validados.get('qt_mat_prof'),
+                dados_validados.get('qt_mat_eja'),
+                dados_validados.get('qt_mat_esp'),
+                dados_validados.get('qt_mat_zr_na'),
+                dados_validados.get('qt_mat_zr_rur'),
+                dados_validados.get('qt_mat_zr_urb'),
+                dados_validados.get('qt_mat_total')
+            )
+
+            cursor.execute(insert_statement, valores)
+            connection.commit()
+            # Com o gerenciamento de contextos e o with statement, a conexão sempre será fechada
+
+            # Obter o ID gerado
+            id_gerado = cursor.lastrowid
+
+        # Atualizar os dados com o ID
+        instituicao_data.update({"id": id_gerado})
+
+        return instituicao_data, 201
+
+    except ValidationError as err:
+        return err.messages, 400
+    except sqlite3.Error as e:
+        logger.error(f"An SQLite error occurred: {e}")
+        return {"mensagem": "Problema na operação com os dados"}, 500
+
 
 # PUT
 @app.put('/instituicoes/<int:instituicao_id>')
