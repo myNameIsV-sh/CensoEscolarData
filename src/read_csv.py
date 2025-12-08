@@ -31,8 +31,7 @@ COLUNAS_DO_BANCO = [
     'QT_MAT_ZR_NA',
     'QT_MAT_ZR_RUR',
     'QT_MAT_ZR_URB',
-    'QT_MAT_TOTAL',
-    'NU_RANKING'
+    'QT_MAT_TOTAL'
 ]
 
 def load_csv():
