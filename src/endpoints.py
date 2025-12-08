@@ -25,19 +25,26 @@ def listar_todas_as_instituicoes():
 # `GET_BY_ID
 @app.get('/instituicoes/<int:instituicao_id>')
 def listar_por_id(instituicao_id):
-    connection = sqlite3.connect(DB_FILE_PATH)
-    cursor = connection.cursor()
-    select_with_id_statement = 'SELECT * FROM microdados_ed_basica WHERE id = ?'
-    cursor.execute(select_with_id_statement, (instituicao_id,))
+    logger.info(f'GET /instituicoes/{instituicao_id}')
 
-    instituicao = cursor.fetchone()
+    try:
+        with get_connection() as connection:
+            cursor = connection.cursor()
 
-    if instituicao is None:
-        return jsonify({"message": f"Instituição com ID {instituicao_id} não encontrada."}), 404
+            select_with_id_statement = 'SELECT * FROM microdados_ed_basica WHERE id = ?'
+            cursor.execute(select_with_id_statement, (instituicao_id,))
 
-    connection.close()
+            instituicao = cursor.fetchone()
 
-    return jsonify({"instituição: ": instituicao}), 200
+            if instituicao is None:
+                return jsonify({"message": f"Instituição com ID {instituicao_id} não encontrada."}), 404
+
+            # 'instituicao' já é um dicionário graças ao row_factory configurado
+            return jsonify(instituicao), 200
+
+    except sqlite3.Error as e:
+        logger.error(f"Erro SQLite: {e}")
+        return jsonify({"message": "Erro ao acessar o banco de dados"}), 500
 
 
 # POST usando gerenciamento de contexto
