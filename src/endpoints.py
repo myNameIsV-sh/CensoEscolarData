@@ -1,13 +1,19 @@
+# Aplicação principal
 from flask import Flask, jsonify, request
+
+# Banco de dados
 import sqlite3
-from marshmallow import ValidationError
-from models.InstituicaoEnsino import InstituicaoEnsinoSchema
 from src.init_db import DB_FILE_PATH
-from log import logger
 from db_context import get_connection
 
-app = Flask(__name__)
+# Validações
+from marshmallow import ValidationError
+from models.InstituicaoEnsino import InstituicaoEnsinoSchema
 
+# Logs
+from log import logger
+
+app = Flask(__name__)
 
 # GET_ALL
 # TODO: Implementar paginação
@@ -54,7 +60,7 @@ def listar_por_id(instituicao_id):
         return jsonify({"message": "Erro ao acessar o banco de dados"}), 500
 
 
-# POST usando gerenciamento de contexto
+# POST
 @app.post('/instituicoes')
 def criar_instituicoes():
     logger.info('POST /instituicoes')
