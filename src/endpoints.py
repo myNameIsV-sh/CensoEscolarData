@@ -8,19 +8,26 @@ from db_context import get_connection
 
 app = Flask(__name__)
 
-# `GET_ALL`
+
+# GET_ALL
+# TODO: Implementar paginação
 @app.get('/instituicoes')
 def listar_todas_as_instituicoes():
-    connection = sqlite3.connect(DB_FILE_PATH)
-    cursor = connection.cursor()
-    select_all_statement = 'SELECT * FROM microdados_ed_basica'
-    cursor.execute(select_all_statement)
+    logger.info('GET /instituicoes')
 
-    instituicoes_listadas = cursor.fetchall()
+    try:
+        with get_connection() as connection:
+            cursor = connection.cursor()
+            select_all_statement = 'SELECT * FROM microdados_ed_basica'
+            cursor.execute(select_all_statement)
 
-    connection.close()
+            instituicoes_listadas = cursor.fetchall()
 
-    return jsonify({"instituções ": instituicoes_listadas}), 200
+            return jsonify(instituicoes_listadas), 200
+
+    except sqlite3.Error as e:
+        logger.error(f"Erro SQLite: {e}")
+        return jsonify({"message": "Erro ao acessar o banco de dados"}), 500
 
 # `GET_BY_ID
 @app.get('/instituicoes/<int:instituicao_id>')
