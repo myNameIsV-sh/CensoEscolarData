@@ -15,21 +15,30 @@ from log import logger
 
 app = Flask(__name__)
 
-# GET_ALL
-# TODO: Implementar paginação
+# GET_ALL com paginação simplificada
 @app.get('/instituicoes')
 def listar_todas_as_instituicoes():
     logger.info('GET /instituicoes')
 
     try:
+        # Parâmetros de paginação
+        pagina = request.args.get('pagina', default=1, type=int)
+        limite = request.args.get('limite', default=100, type=int)
+        offset = (pagina - 1) * limite
+
         with get_connection() as connection:
             cursor = connection.cursor()
-            select_all_statement = 'SELECT * FROM microdados_ed_basica'
-            cursor.execute(select_all_statement)
 
+            # Query paginada
+            select_paginado = 'SELECT * FROM microdados_ed_basica LIMIT ? OFFSET ?'
+            cursor.execute(select_paginado, (limite, offset))
             instituicoes_listadas = cursor.fetchall()
 
-            return jsonify(instituicoes_listadas), 200
+            return jsonify({
+                "pagina": pagina,
+                "limite": limite,
+                "data": instituicoes_listadas
+            }), 200
 
     except sqlite3.Error as e:
         logger.error(f"Erro SQLite: {e}")
@@ -58,7 +67,6 @@ def listar_por_id(instituicao_id):
     except sqlite3.Error as e:
         logger.error(f"Erro SQLite: {e}")
         return jsonify({"message": "Erro ao acessar o banco de dados"}), 500
-
 
 # POST
 @app.post('/instituicoes')
@@ -134,7 +142,6 @@ def criar_instituicoes():
     except sqlite3.Error as e:
         logger.error(f"An SQLite error occurred: {e}")
         return {"mensagem": "Problema na operação com os dados"}, 500
-
 
 # PUT
 @app.put('/instituicoes/<int:instituicao_id>')
