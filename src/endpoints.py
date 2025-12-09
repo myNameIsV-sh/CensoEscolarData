@@ -68,6 +68,55 @@ def listar_por_id(instituicao_id):
         logger.error(f"Erro SQLite: {e}")
         return jsonify({"message": "Erro ao acessar o banco de dados"}), 500
 
+
+# Ranking de escolas
+@app.get('/instituicoes/ranking/<int:ano>')
+def ranking_por_ano(ano):
+    logger.info(f'GET /instituicoes/ranking/{ano}')
+
+    try:
+        limite = request.args.get('limite', default=10, type=int)
+
+        # Validar parâmetros
+        if limite < 1 or limite > 100:
+            return jsonify({"message": "O limite deve estar entre 1 e 100 registros"}), 400
+
+        with get_connection() as connection:
+            cursor = connection.cursor()
+
+            query = '''
+                SELECT 
+                    *,
+                    ROW_NUMBER() OVER (ORDER BY qt_mat_total DESC) as nu_ranking
+                FROM microdados_ed_basica 
+                WHERE nu_ano_censo = ?
+            '''
+
+            parametros = [ano]
+
+            # Adicionar LIMIT
+            query += ' LIMIT ?'
+            parametros.append(limite)
+
+            cursor.execute(query, parametros)
+            ranking = cursor.fetchall()
+
+            if not ranking:
+                return jsonify({
+                    "message": f"Não foram encontradas instituições para o ano {ano}"
+                }), 404
+
+            return jsonify({
+                "ano": ano,
+                "limite": limite,
+                "total_resultados": len(ranking),
+                "ranking": ranking
+            }), 200
+
+    except sqlite3.Error as e:
+        logger.error(f"Erro SQLite: {e}")
+        return jsonify({"message": "Erro ao acessar o banco de dados"}), 500
+
 # POST
 @app.post('/instituicoes')
 def criar_instituicoes():
@@ -142,6 +191,7 @@ def criar_instituicoes():
     except sqlite3.Error as e:
         logger.error(f"An SQLite error occurred: {e}")
         return {"mensagem": "Problema na operação com os dados"}, 500
+
 
 # PUT
 @app.put('/instituicoes/<int:instituicao_id>')
