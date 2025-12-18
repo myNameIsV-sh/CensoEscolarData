@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS microdados_ed_basica (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id INTEGER PRIMARY KEY SERIAL,
     co_uf INTEGER,
     no_uf TEXT,
     sg_uf TEXT,
